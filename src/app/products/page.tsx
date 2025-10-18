@@ -246,7 +246,7 @@ export default function Products() {
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
             <h2 className="text-lg font-medium text-gray-900 mb-4">Filters & Search</h2>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
               {/* Search */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Search</label>
@@ -302,56 +302,55 @@ export default function Products() {
                   <option value="stock">Stock</option>
                 </select>
               </div>
-            </div>
 
-            {/* Price Range Slider */}
-            <div className="mb-4">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold text-blue-600">Price:</h3>
-                <span className="text-base font-medium text-gray-900">
-                  ${priceRange[0].toLocaleString()} - ${priceRange[1].toLocaleString()}
-                </span>
-              </div>
-              <div className="relative px-3">
-                <div className="relative h-2 bg-white rounded-lg border border-gray-200">
-                  {/* Visual range indicator */}
-                  <div 
-                    className="absolute h-2 bg-blue-300 rounded-lg top-0"
-                    style={{
-                      left: `${((priceRange[0] - 0) / (1000 - 0)) * 100}%`,
-                      width: `${((priceRange[1] - priceRange[0]) / (1000 - 0)) * 100}%`
-                    }}
-                  />
-                  {/* Min slider */}
-                  <input
-                    type="range"
-                    min="0"
-                    max="1000"
-                    step="10"
-                    value={priceRange[0]}
-                    onChange={(e) => {
-                      const minVal = parseInt(e.target.value);
-                      const maxVal = Math.max(minVal, priceRange[1]);
-                      handlePriceRangeChange([minVal, maxVal]);
-                    }}
-                    className="absolute w-full h-2 bg-transparent appearance-none cursor-pointer range-slider min-slider"
-                    style={{ zIndex: priceRange[0] > priceRange[1] - 20 ? 2 : 1 }}
-                  />
-                  {/* Max slider */}
-                  <input
-                    type="range"
-                    min="0"
-                    max="1000"
-                    step="10"
-                    value={priceRange[1]}
-                    onChange={(e) => {
-                      const maxVal = parseInt(e.target.value);
-                      const minVal = Math.min(maxVal, priceRange[0]);
-                      handlePriceRangeChange([minVal, maxVal]);
-                    }}
-                    className="absolute w-full h-2 bg-transparent appearance-none cursor-pointer range-slider max-slider"
-                    style={{ zIndex: priceRange[1] < priceRange[0] + 20 ? 2 : 1 }}
-                  />
+              {/* Price Range (inline) */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Price</label>
+                <div className="flex items-center justify-between text-xs text-gray-600 mb-1">
+                  <span>${priceRange[0].toLocaleString()}</span>
+                  <span>${priceRange[1].toLocaleString()}</span>
+                </div>
+                <div className="relative">
+                  <div className="relative h-2 bg-white rounded-lg border border-gray-200">
+                    {/* Visual range indicator */}
+                    <div 
+                      className="absolute h-2 bg-blue-300 rounded-lg top-0"
+                      style={{
+                        left: `${((priceRange[0] - 0) / (1000 - 0)) * 100}%`,
+                        width: `${((priceRange[1] - priceRange[0]) / (1000 - 0)) * 100}%`
+                      }}
+                    />
+                    {/* Min slider */}
+                    <input
+                      type="range"
+                      min="0"
+                      max="1000"
+                      step="10"
+                      value={priceRange[0]}
+                      onChange={(e) => {
+                        const minVal = parseInt(e.target.value);
+                        const maxVal = Math.max(minVal, priceRange[1]);
+                        handlePriceRangeChange([minVal, maxVal]);
+                      }}
+                      className="absolute w-full h-2 bg-transparent appearance-none cursor-pointer range-slider min-slider"
+                      style={{ zIndex: priceRange[0] > priceRange[1] - 20 ? 2 : 1 }}
+                    />
+                    {/* Max slider */}
+                    <input
+                      type="range"
+                      min="0"
+                      max="1000"
+                      step="10"
+                      value={priceRange[1]}
+                      onChange={(e) => {
+                        const maxVal = parseInt(e.target.value);
+                        const minVal = Math.min(maxVal, priceRange[0]);
+                        handlePriceRangeChange([minVal, maxVal]);
+                      }}
+                      className="absolute w-full h-2 bg-transparent appearance-none cursor-pointer range-slider max-slider"
+                      style={{ zIndex: priceRange[1] < priceRange[0] + 20 ? 2 : 1 }}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
