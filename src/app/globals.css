@@ -25,6 +25,16 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/* Ensure input fields have dark, readable text */
+input, textarea, select {
+  color: #111827 !important; /* text-gray-900 equivalent */
+}
+
+/* Ensure input placeholders are visible but not too dark */
+input::placeholder, textarea::placeholder {
+  color: #6b7280 !important; /* text-gray-500 equivalent */
+}
+
 /* Custom slider styles */
 .slider {
   -webkit-appearance: none;
