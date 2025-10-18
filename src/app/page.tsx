@@ -27,6 +27,18 @@ export default function Home() {
             <div className="flex items-center space-x-4">
               {isAuthenticated ? (
                 <>
+                  <Link
+                    href="/products"
+                    className="text-gray-700 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium"
+                  >
+                    Products
+                  </Link>
+                  <Link
+                    href="/add-product"
+                    className="bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-md text-sm font-medium"
+                  >
+                    Add Product
+                  </Link>
                   <div className="flex items-center space-x-3">
                     {user?.avatar && (
                       <img
@@ -78,13 +90,23 @@ export default function Home() {
           </p>
           <div className="mt-5 max-w-md mx-auto sm:flex sm:justify-center md:mt-8">
             {isAuthenticated ? (
-              <div className="rounded-md shadow">
-                <Link
-                  href="/dashboard"
-                  className="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 md:py-4 md:text-lg md:px-10"
-                >
-                  Go to Dashboard
-                </Link>
+              <div className="flex space-x-4">
+                <div className="rounded-md shadow">
+                  <Link
+                    href="/products"
+                    className="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-green-600 hover:bg-green-700 md:py-4 md:text-lg md:px-10"
+                  >
+                    View Products
+                  </Link>
+                </div>
+                <div className="rounded-md shadow">
+                  <Link
+                    href="/dashboard"
+                    className="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 md:py-4 md:text-lg md:px-10"
+                  >
+                    Dashboard
+                  </Link>
+                </div>
               </div>
             ) : (
               <div className="rounded-md shadow">
