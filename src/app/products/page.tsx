@@ -66,7 +66,7 @@ const deserializeFiltersFromUrl = (searchParams: URLSearchParams) => {
 };
 
 export default function Products() {
-  const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const { isAuthenticated, isLoading: authLoading, user } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
   
@@ -489,7 +489,15 @@ export default function Products() {
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {productsData.products.map((product) => (
               <Link key={product.id} href={`/products/${product.id}`} className="block">
-                <div className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow cursor-pointer">
+                <div className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow cursor-pointer relative">
+                  {/* Owner indicator */}
+                  {isAuthenticated && user && product.seller && product.seller.id === user.id && (
+                    <div className="absolute top-2 left-2 z-10">
+                      <span className="bg-green-500 text-white text-xs font-medium px-2 py-1 rounded-full shadow-sm">
+                        This is your product
+                      </span>
+                    </div>
+                  )}
                   <div className="aspect-w-16 aspect-h-9 bg-gray-200">
                     {product.images && product.images.length > 0 ? (
                       <img

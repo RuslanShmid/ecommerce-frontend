@@ -7,7 +7,7 @@ import Link from 'next/link';
 import AdminRoute from '../../../components/AdminRoute';
 
 export default function AdminProductsPage() {
-  const { user, signOut } = useAuth();
+  const { user, signOut, isAuthenticated } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize] = useState(12);
@@ -125,7 +125,15 @@ export default function AdminProductsPage() {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 {productsData?.products.map((product) => (
-                  <div key={product.id} className="bg-white rounded-lg shadow-md overflow-hidden">
+                  <div key={product.id} className="bg-white rounded-lg shadow-md overflow-hidden relative">
+                    {/* Owner indicator */}
+                    {isAuthenticated && user && product.seller && product.seller.id === user.id && (
+                      <div className="absolute top-2 left-2 z-10">
+                        <span className="bg-green-500 text-white text-xs font-medium px-2 py-1 rounded-full shadow-sm">
+                          This is your product
+                        </span>
+                      </div>
+                    )}
                     {product.images && product.images.length > 0 && (
                       <img
                         src={product.images[0]}

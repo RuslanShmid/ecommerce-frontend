@@ -7,15 +7,28 @@ import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 export default function ProductView() {
-  const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const params = useParams();
   const router = useRouter();
   const productId = params.id as string;
   
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const { data: product, isLoading: productLoading, error } = trpc.product.getById.useQuery(productId);
+  
+  const deleteMutation = trpc.product.delete.useMutation({
+    onSuccess: () => {
+      router.push('/dashboard');
+    },
+    onError: (error) => {
+      alert('Failed to delete product: ' + error.message);
+    },
+  });
+
+  // Check if current user is the owner of the product
+  const isOwner = user && product && user.id === product.sellerId;
 
   if (authLoading) {
     return (
@@ -242,6 +255,16 @@ export default function ProductView() {
     alert(`Buying ${quantity} ${product.name} now!`);
   };
 
+  const handleEdit = () => {
+    router.push(`/edit-product/${productId}`);
+  };
+
+  const handleDelete = () => {
+    if (window.confirm('Are you sure you want to delete this product? This action cannot be undone.')) {
+      deleteMutation.mutate(productId);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       <nav className="bg-white shadow">
@@ -426,62 +449,110 @@ export default function ProductView() {
 
               {/* Quantity and Actions */}
               <div className="border-t border-gray-200 pt-6">
-                <div className="flex items-center space-x-4 mb-6">
-                  <label htmlFor="quantity" className="text-sm font-medium text-gray-900">
-                    Quantity:
-                  </label>
-                  <div className="flex items-center border border-gray-300 rounded-md">
-                    <button
-                      onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                      className="px-3 py-2 text-gray-600 hover:text-gray-800"
-                      disabled={quantity <= 1}
-                    >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
-                      </svg>
-                    </button>
-                    <input
-                      type="number"
-                      id="quantity"
-                      min="1"
-                      max={product.stock}
-                      value={quantity}
-                      onChange={(e) => setQuantity(Math.max(1, Math.min(product.stock, parseInt(e.target.value) || 1)))}
-                      className="w-16 px-2 py-2 text-center border-0 focus:ring-0 focus:outline-none"
-                    />
-                    <button
-                      onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
-                      className="px-3 py-2 text-gray-600 hover:text-gray-800"
-                      disabled={quantity >= product.stock}
-                    >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                      </svg>
-                    </button>
+                {isOwner ? (
+                  // Owner actions - Edit and Remove buttons
+                  <div className="space-y-4">
+                    <div className="bg-yellow-50 border border-yellow-200 rounded-md p-4">
+                      <div className="flex">
+                        <div className="flex-shrink-0">
+                          <svg className="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
+                            <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                          </svg>
+                        </div>
+                        <div className="ml-3">
+                          <h3 className="text-sm font-medium text-yellow-800">
+                            You own this product
+                          </h3>
+                          <div className="mt-2 text-sm text-yellow-700">
+                            You can edit or remove this product from your dashboard.
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="flex space-x-4">
+                      <button
+                        onClick={handleEdit}
+                        className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 px-6 rounded-md transition-colors flex items-center justify-center"
+                      >
+                        <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                        Edit Product
+                      </button>
+                      <button
+                        onClick={handleDelete}
+                        disabled={deleteMutation.isPending}
+                        className="flex-1 bg-red-600 hover:bg-red-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-medium py-3 px-6 rounded-md transition-colors flex items-center justify-center"
+                      >
+                        <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        {deleteMutation.isPending ? 'Deleting...' : 'Remove Product'}
+                      </button>
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  // Customer actions - Quantity selector and Add to Cart/Buy Now buttons
+                  <>
+                    <div className="flex items-center space-x-4 mb-6">
+                      <label htmlFor="quantity" className="text-sm font-medium text-gray-900">
+                        Quantity:
+                      </label>
+                      <div className="flex items-center border border-gray-300 rounded-md">
+                        <button
+                          onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                          className="px-3 py-2 text-gray-600 hover:text-gray-800"
+                          disabled={quantity <= 1}
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
+                          </svg>
+                        </button>
+                        <input
+                          type="number"
+                          id="quantity"
+                          min="1"
+                          max={product.stock}
+                          value={quantity}
+                          onChange={(e) => setQuantity(Math.max(1, Math.min(product.stock, parseInt(e.target.value) || 1)))}
+                          className="w-16 px-2 py-2 text-center border-0 focus:ring-0 focus:outline-none"
+                        />
+                        <button
+                          onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
+                          className="px-3 py-2 text-gray-600 hover:text-gray-800"
+                          disabled={quantity >= product.stock}
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
 
-                <div className="flex space-x-4">
-                  <button
-                    onClick={handleAddToCart}
-                    disabled={product.stock === 0}
-                    className="flex-1 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-medium py-3 px-6 rounded-md transition-colors"
-                  >
-                    Add to Cart
-                  </button>
-                  <button
-                    onClick={handleBuyNow}
-                    disabled={product.stock === 0}
-                    className="flex-1 bg-green-600 hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-medium py-3 px-6 rounded-md transition-colors"
-                  >
-                    Buy Now
-                  </button>
-                </div>
+                    <div className="flex space-x-4">
+                      <button
+                        onClick={handleAddToCart}
+                        disabled={product.stock === 0}
+                        className="flex-1 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-medium py-3 px-6 rounded-md transition-colors"
+                      >
+                        Add to Cart
+                      </button>
+                      <button
+                        onClick={handleBuyNow}
+                        disabled={product.stock === 0}
+                        className="flex-1 bg-green-600 hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-medium py-3 px-6 rounded-md transition-colors"
+                      >
+                        Buy Now
+                      </button>
+                    </div>
 
-                {product.stock === 0 && (
-                  <p className="text-red-600 text-sm mt-2 text-center">
-                    This product is currently out of stock
-                  </p>
+                    {product.stock === 0 && (
+                      <p className="text-red-600 text-sm mt-2 text-center">
+                        This product is currently out of stock
+                      </p>
+                    )}
+                  </>
                 )}
               </div>
             </div>

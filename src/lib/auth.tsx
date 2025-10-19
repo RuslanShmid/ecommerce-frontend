@@ -7,7 +7,7 @@ interface User {
   id: string;
   email: string;
   name: string;
-  role: 'CUSTOMER' | 'ADMIN';
+  role: 'customer' | 'admin';
   googleId?: string | null;
   avatar?: string | null;
   createdAt: string;
@@ -33,6 +33,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Initialize auth state from localStorage
   useEffect(() => {
+    if (typeof window === 'undefined') {
+      setIsLoading(false);
+      return;
+    }
+    
     const storedToken = localStorage.getItem('auth-token');
     if (storedToken) {
       setToken(storedToken);
@@ -81,7 +86,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       
       setUser(userData);
       setToken(authToken);
-      localStorage.setItem('auth-token', authToken);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('auth-token', authToken);
+      }
     } catch (error) {
       console.error('Email sign in failed:', error);
       throw error;
@@ -95,7 +102,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       
       setUser(userData);
       setToken(authToken);
-      localStorage.setItem('auth-token', authToken);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('auth-token', authToken);
+      }
     } catch (error) {
       console.error('Sign in failed:', error);
       throw error;
@@ -105,7 +114,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = () => {
     setUser(null);
     setToken(null);
-    localStorage.removeItem('auth-token');
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('auth-token');
+    }
   };
 
   const isAuthenticated = !!user && !!token;

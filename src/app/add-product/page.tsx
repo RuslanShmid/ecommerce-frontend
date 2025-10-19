@@ -33,7 +33,7 @@ export default function AddProduct() {
           console.error('Error associating images:', error);
         }
       }
-      router.push('/products');
+      router.push('/dashboard');
     },
     onError: (error) => {
       console.error('Error creating product:', error);
